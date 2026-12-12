@@ -20,6 +20,7 @@
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { monthLabel } from "../../src/features/payroll/format";
 import { stubCsrf, stubSignedIn, type StubUser } from "./session";
 
 const PAYROLL_VIEWER = "payroll.view_payroll";
@@ -151,6 +152,9 @@ test("a generated month shows its payslips and leaves approval to an owner", asy
 
   await page.goto("/payroll/runs");
 
+  const runMonth = page.getByRole("button", { name: monthLabel(RUN.period_month) });
+  await expect(runMonth).toBeVisible();
+  await runMonth.click();
   await expect(page.getByText("Monthly payroll", { exact: true })).toBeVisible();
   await expect(page.getByText("35,500.00 ETB", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("cell", { name: "Abebe Bekele" })).toBeVisible();
@@ -180,6 +184,9 @@ test("an owner approves the run and the screen re-reads what changed", async ({ 
 
   await page.goto("/payroll/runs");
 
+  const runMonth = page.getByRole("button", { name: monthLabel(RUN.period_month) });
+  await expect(runMonth).toBeVisible();
+  await runMonth.click();
   const approve = page.getByRole("button", { name: "Approve run" });
   await expect(approve).toBeVisible();
   await approve.click();

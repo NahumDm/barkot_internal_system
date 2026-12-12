@@ -229,13 +229,15 @@ def test_variance_report_lists_only_approved_nonzero_variances(
     item = count.items.get()
     complete_stock_count(stock_count=count, counted_quantities={item.pk: Decimal("10")})
 
-    before = client.get(VARIANCE_URL, OCTOBER)
+    counted_on = business_date(count.counted_at)
+    period = between(counted_on, counted_on)
+    before = client.get(VARIANCE_URL, period)
     assert before.status_code == 200
     assert before.json()["lines"] == 0
 
     approve_stock_count(stock_count=count)
 
-    after = client.get(VARIANCE_URL, OCTOBER)
+    after = client.get(VARIANCE_URL, period)
     assert after.status_code == 200, after.content
     body = after.json()
     assert body["lines"] == 1
@@ -245,7 +247,7 @@ def test_variance_report_lists_only_approved_nonzero_variances(
     assert row["counted_quantity"] == "10.000"
     assert row["variance"] == "-2.000"
 
-    balance = client.get(STOCK_BALANCE_URL, {"date": today().isoformat()}).json()
+    balance = client.get(STOCK_BALANCE_URL, {"date": counted_on.isoformat()}).json()
     assert balance["in_stock_total"] == "10.000"
     assert balance["rows"][0]["last_counted"] == "10.000"
     assert balance["rows"][0]["delta"] == "0.000"

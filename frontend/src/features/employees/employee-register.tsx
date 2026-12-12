@@ -66,8 +66,7 @@ const EMPTY_FORM = {
 export default function EmployeeRegister() {
   const { status, user } = useAuth();
   const checking = status === "checking";
-  const isOwner = user?.role?.toUpperCase() === "OWNER";
-  const canManage = isOwner && (user?.permissions?.includes("users.manage_employees") ?? false);
+  const canManage = user?.permissions?.includes("users.manage_employees") ?? false;
   const t = useT();
 
   const [employees, setEmployees] = useState<Employee[]>([]);

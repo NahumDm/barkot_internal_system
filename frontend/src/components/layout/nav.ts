@@ -9,10 +9,8 @@ export interface NavItem {
    */
   permissions?: string[];
   /**
-   * Hide the destination from everyone but the Owner. Used where the API is
-   * gated by ownership rather than by a permission code (the employee register
-   * and additional income), because the role matrix alone would also offer it
-   * to the Manager and then answer their request with a refusal.
+   * Hide destinations such as additional income where the API requires
+   * ownership in addition to the listed permissions.
    */
   ownerOnly?: boolean;
 }
@@ -124,7 +122,6 @@ export const navGroups: NavGroup[] = [
         label: "nav.employeeRegister",
         href: "/employees",
         permissions: ["users.manage_employees"],
-        ownerOnly: true,
       },
     ],
   },

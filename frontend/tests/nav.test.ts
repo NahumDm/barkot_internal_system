@@ -153,18 +153,18 @@ describe("sidebar visibility by role", () => {
     expect(hrefsFor(PERMISSIONS.owner, "OWNER")).toHaveLength(23);
   });
 
-  it("hides settings from a manager but keeps their finance, payroll and reports work", () => {
+  it("shows managers the employee register, finance, payroll and reports but hides settings", () => {
     const hrefs = hrefsFor(PERMISSIONS.manager, "MANAGER");
     expect(hrefs).not.toContain("/settings");
     expect(hrefs).toContain("/finance");
     expect(hrefs).toContain("/payroll/runs");
-    expect(hrefs).not.toContain("/employees");
+    expect(hrefs).toContain("/employees");
     expect(hrefs).not.toContain("/finance/additional-income");
     expect(hrefs).toContain("/reports");
     expect(hrefs).toContain("/bono");
     expect(hrefs).toContain("/bono/reports");
     expect(hrefs).not.toContain("/bono/configuration");
-    expect(hrefs).toHaveLength(18);
+    expect(hrefs).toHaveLength(19);
   });
 
   it("hides finance, payroll, reports and settings from a cashier", () => {

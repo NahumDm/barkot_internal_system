@@ -119,7 +119,7 @@ def test_permission_classes_agree_with_the_matrix(
 ) -> None:
     """The full cross-product: class verdict equals matrix grant, for every pair.
 
-    Parametrised over all four roles times all 27 permissions, 108 cases. That is a lot
+    Parametrised over all four roles times all 33 permissions, 132 cases. That is a lot
     of output for one failure, and that is the point: a spot check would leave most of
     the matrix unverified, and the argument for ``has_perm`` being the single decision
     point is only worth something if it holds everywhere.

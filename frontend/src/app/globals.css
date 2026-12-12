@@ -800,6 +800,12 @@ input.control[type="number"]::-webkit-inner-spin-button {
   transform: rotate(180deg);
 }
 
+@media (max-width: 400px) {
+  .account-menu-identity {
+    display: none;
+  }
+}
+
 .account-menu-panel {
   position: absolute;
   right: 0;

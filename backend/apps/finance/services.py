@@ -353,11 +353,14 @@ __all__ = [
     "approved_expenses_total",
     "approved_payroll_total",
     "archive_expense_category",
+    "create_additional_income",
     "create_expense",
     "create_expense_category",
     "finance_balance",
     "income_by_method",
+    "update_additional_income",
     "update_expense_category",
+    "void_additional_income",
 ]
 
 
@@ -396,3 +399,129 @@ def additional_income_by_month(*, month_start: date) -> Decimal:
     last_day = calendar.monthrange(month_start.year, month_start.month)[1]
     month_end = month_start.replace(day=last_day)
     return additional_income_total(start=month_start, end=month_end)
+
+
+@transaction.atomic
+def create_additional_income(
+    *,
+    source: str,
+    amount: Decimal,
+    currency: str,
+    income_date: date,
+    note: str,
+    payment_method: str = PaymentMethod.CASH,
+    actor: User | None = None,
+) -> AdditionalIncome:
+    """Record non-sales income and its audit entry."""
+    normalized_source = source.strip()
+    normalized_note = note.strip()
+    if not normalized_source:
+        raise BARKOTDomainError("Income source is required.")
+    if not normalized_note:
+        raise BARKOTDomainError("Source / description note is required.")
+    if amount <= 0:
+        raise BARKOTDomainError("Amount must be greater than zero.")
+    if currency.strip().upper() != "ETB":
+        raise BARKOTDomainError("Only ETB is supported.")
+
+    income = AdditionalIncome.objects.create(
+        source=normalized_source,
+        amount=quantize_money(amount),
+        currency="ETB",
+        income_date=income_date,
+        note=normalized_note,
+        payment_method=payment_method,
+        created_by=actor,
+        updated_by=actor,
+    )
+    AuditLog.record(
+        action=AuditLog.Action.CREATE,
+        object_type="finance.AdditionalIncome",
+        object_id=income.pk,
+        actor=actor,
+        summary=f"Recorded additional income {income.source} ({income.amount} ETB)",
+    )
+    return income
+
+
+@transaction.atomic
+def update_additional_income(
+    *,
+    income: AdditionalIncome,
+    source: str | None = None,
+    amount: Decimal | None = None,
+    currency: str | None = None,
+    income_date: date | None = None,
+    note: str | None = None,
+    payment_method: str | None = None,
+    actor: User | None = None,
+) -> AdditionalIncome:
+    """Update non-sales income and append one audit entry."""
+    update_fields: list[str] = []
+
+    if source is not None:
+        normalized_source = source.strip()
+        if not normalized_source:
+            raise BARKOTDomainError("Income source is required.")
+        income.source = normalized_source
+        update_fields.append("source")
+
+    if amount is not None:
+        if amount <= 0:
+            raise BARKOTDomainError("Amount must be greater than zero.")
+        income.amount = quantize_money(amount)
+        update_fields.append("amount")
+
+    if currency is not None:
+        if currency.strip().upper() != "ETB":
+            raise BARKOTDomainError("Only ETB is supported.")
+        income.currency = "ETB"
+        update_fields.append("currency")
+
+    if income_date is not None:
+        income.income_date = income_date
+        update_fields.append("income_date")
+
+    if note is not None:
+        normalized_note = note.strip()
+        if not normalized_note:
+            raise BARKOTDomainError("Source / description note is required.")
+        income.note = normalized_note
+        update_fields.append("note")
+
+    if payment_method is not None:
+        income.payment_method = payment_method
+        update_fields.append("payment_method")
+
+    if not update_fields:
+        return income
+
+    income.updated_by = actor
+    update_fields.extend(["updated_by", "updated_at"])
+    income.save(update_fields=update_fields)
+    AuditLog.record(
+        action=AuditLog.Action.UPDATE,
+        object_type="finance.AdditionalIncome",
+        object_id=income.pk,
+        actor=actor,
+        summary=f"Updated additional income {income.source} ({income.amount} ETB)",
+    )
+    return income
+
+
+@transaction.atomic
+def void_additional_income(
+    *, income: AdditionalIncome, reason: str, actor: User | None = None
+) -> AdditionalIncome:
+    """Void non-sales income and record why it was reversed."""
+    income.void(reason=reason, actor=actor)
+    income.updated_by = actor
+    income.save(update_fields=["voided_at", "voided_by", "void_reason", "updated_by", "updated_at"])
+    AuditLog.record(
+        action=AuditLog.Action.VOID,
+        object_type="finance.AdditionalIncome",
+        object_id=income.pk,
+        actor=actor,
+        summary=f"Voided additional income {income.source}: {income.void_reason}",
+    )
+    return income

@@ -66,6 +66,7 @@ from apps.bono.services import (
     update_report,
 )
 from apps.core.business_time import business_date, now_utc
+from apps.finance.models import AdditionalIncome
 from apps.inventory.services import ReceiptLineInput, receive_stock
 from apps.payroll.models import Employee, PayrollItem
 from apps.payroll.services import generate_payroll_run
@@ -630,6 +631,22 @@ def _prepare_expense(client: Client, owner: Any, make_staff: Callable[..., Any])
     )
     assert created.status_code == 201, created.content
     return {"pk": created.json()["id"]}
+
+
+def _prepare_additional_income(
+    client: Client, owner: Any, make_staff: Callable[..., Any]
+) -> dict[str, Any]:
+    """Create an additional-income record for an update or void scenario."""
+    income = AdditionalIncome.objects.create(
+        source="Customer compensation",
+        amount=Decimal("35.00"),
+        currency="ETB",
+        income_date=business_date(now_utc()),
+        note="Customer paid for a broken bottle.",
+        created_by=owner,
+        updated_by=owner,
+    )
+    return {"pk": income.pk}
 
 
 def _open_count(client: Client, product: Product) -> dict[str, Any]:
@@ -1633,6 +1650,51 @@ SCENARIOS: dict[str, Scenario] = {
         object_type="finance.Expense",
         prepare=_prepare_expense,
         request=_post("/api/v1/finance/expenses/{pk}/approve/", {}),
+    ),
+    "POST /api/v1/finance/additional-income/": Scenario(
+        action=AuditLog.Action.CREATE,
+        object_type="finance.AdditionalIncome",
+        prepare=_no_prerequisites,
+        request=_post(
+            "/api/v1/finance/additional-income/",
+            {
+                "source": "Customer compensation",
+                "amount": "35.00",
+                "income_date": business_date(now_utc()).isoformat(),
+                "note": "Customer paid for a broken bottle.",
+                "payment_method": "CASH",
+            },
+        ),
+    ),
+    "PATCH /api/v1/finance/additional-income/{pk}/": Scenario(
+        action=AuditLog.Action.UPDATE,
+        object_type="finance.AdditionalIncome",
+        prepare=_prepare_additional_income,
+        request=_patch(
+            "/api/v1/finance/additional-income/{pk}/",
+            {"note": "Customer paid for a damaged bottle."},
+        ),
+    ),
+    "PUT /api/v1/finance/additional-income/{pk}/": Scenario(
+        action=AuditLog.Action.UPDATE,
+        object_type="finance.AdditionalIncome",
+        prepare=_prepare_additional_income,
+        request=_put(
+            "/api/v1/finance/additional-income/{pk}/",
+            {
+                "source": "Customer compensation",
+                "amount": "35.00",
+                "income_date": business_date(now_utc()).isoformat(),
+                "note": "Customer paid for a damaged bottle.",
+                "payment_method": "CASH",
+            },
+        ),
+    ),
+    "DELETE /api/v1/finance/additional-income/{pk}/": Scenario(
+        action=AuditLog.Action.VOID,
+        object_type="finance.AdditionalIncome",
+        prepare=_prepare_additional_income,
+        request=_delete("/api/v1/finance/additional-income/{pk}/"),
     ),
     "POST /api/v1/inventory/receipts/": Scenario(
         action=AuditLog.Action.CREATE,

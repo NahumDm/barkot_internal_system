@@ -66,6 +66,7 @@ FINANCE_PERMISSIONS: Final[tuple[str, ...]] = (
     "finance.create_expense",
     "finance.approve_expense",
     "finance.manage_expense_categories",
+    "finance.manage_additional_income",
 )
 
 PAYROLL_PERMISSIONS: Final[tuple[str, ...]] = (
@@ -321,19 +322,9 @@ class CanViewSales(HasRolePermission):
 
 
 class CanCreateSale(HasRolePermission):
-    """Ring up a sale (Cashier and Owner only — Manager is view-only)."""
+    """Ring up a sale (Cashier, Manager and Owner)."""
 
     required_permission = "sales.create_sale"
-
-    def has_permission(self, request, view):
-        # Manager must not record new sales (clarified issue): block MANAGER
-        # explicitly even if matrix accidentally grants the permission.
-        user = getattr(request, "user", None)
-        if not user or not getattr(user, "is_authenticated", False):
-            return False
-        if getattr(getattr(user, "role", None), "code", None) == "MANAGER":
-            return False
-        return user.has_perm("sales.create_sale")
 
 
 class CanVoidSale(HasRolePermission):
@@ -367,31 +358,9 @@ class CanChangePrices(HasRolePermission):
 
 
 class CanViewReports(HasRolePermission):
-    """Read reporting summaries (Owner only — Manager view-only clarification)."""
+    """Read finance and management reports."""
 
     required_permission = "finance.view_reports"
-
-    def has_permission(self, request, view):
-        user = getattr(request, "user", None)
-        if not user or not getattr(user, "is_authenticated", False):
-            return False
-        # Manager must not download financial reports (issue clarification)
-        if getattr(getattr(user, "role", None), "code", None) == "MANAGER":
-            return False
-        return user.has_perm("finance.view_reports")
-
-
-class IsOwner(BasePermission):
-    """Only the Owner role."""
-
-    def has_permission(self, request: Request, view: Any) -> bool:
-        user = getattr(request, "user", None)
-        if not user or not getattr(user, "is_authenticated", False):
-            return False
-        role = getattr(user, "role", None)
-        if not role:
-            return False
-        return getattr(role, "code", None) == Role.Code.OWNER
 
 
 class CanCreateExpense(HasRolePermission):
@@ -410,6 +379,12 @@ class CanManageExpenseCategories(HasRolePermission):
     """Define the categories expenses are filed under."""
 
     required_permission = "finance.manage_expense_categories"
+
+
+class CanManageAdditionalIncome(HasRolePermission):
+    """Record and correct additional income; the matrix grants this to the Owner."""
+
+    required_permission = "finance.manage_additional_income"
 
 
 class CanViewPayroll(HasRolePermission):
@@ -485,19 +460,9 @@ class CanApproveBonoReport(HasRolePermission):
 
 
 class CanManageEmployees(HasRolePermission):
-    """Maintain the employee register: Owner only (spec §5, role matrix D5)."""
+    """Maintain the employee register (Manager and Owner)."""
 
     required_permission = "users.manage_employees"
-
-    def has_permission(self, request, view):
-        # Restrict to Owner only. Manager has manage_employees in matrix but
-        # register access is Owner-only per clarification.
-        return bool(
-            request.user
-            and request.user.is_authenticated
-            and request.user.has_perm("users.manage_employees")
-            and getattr(getattr(request.user, "role", None), "code", None) == "OWNER"
-        )
 
 
 class CanViewAuditLog(HasRolePermission):
@@ -547,6 +512,7 @@ PERMISSION_CLASSES: dict[str, type[HasRolePermission]] = {
         CanCreateExpense,
         CanApproveExpense,
         CanManageExpenseCategories,
+        CanManageAdditionalIncome,
         CanViewPayroll,
         CanGeneratePayrollRun,
         CanApprovePayrollRun,

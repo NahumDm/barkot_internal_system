@@ -303,19 +303,25 @@ permissions defined in a single constant, `ROLE_MATRIX`
 | `sales.void_sale` | ✔ | ✔ | – | – |
 | `products.manage_categories` · `manage_products` · `change_prices` | ✔ | – | – | – |
 | `finance.view_reports` · `create_expense` · `approve_expense` · `manage_expense_categories` | ✔ | ✔ | – | – |
-| `payroll.view_payroll` · `generate_run` · `create_deduction` · `manage_payroll_employees` | ✔ | ✔ | – | – |
-| `payroll.approve_run` · `mark_paid` | ✔ | – | – | – |
+| `finance.manage_additional_income` | ✔ | – | – | – |
+| `payroll.view_payroll` · `create_deduction` | ✔ | ✔ | – | – |
+| `payroll.generate_run` · `manage_payroll_employees` · `approve_run` · `mark_paid` | ✔ | – | – | – |
 | `users.manage_employees` | ✔ | ✔ | – | – |
 | `audit.view_audit_log` | ✔ | ✔ | – | – |
 | `accounts.manage_users` · `manage_roles` · `manage_settings` | ✔ | – | – | – |
+| `bono.view_bono` | ✔ | ✔ | ✔ | ✔ |
+| `bono.manage_configuration` | ✔ | – | – | – |
+| `bono.manage_operations` | ✔ | ✔ | – | – |
+| `bono.submit_report` | ✔ | – | ✔ | – |
+| `bono.approve_report` | ✔ | – | – | – |
 
-Totals: **Owner 27**, **Manager 19**, **Cashier 5**, **Barman 5** (out of 27 capabilities).
+Totals: **Owner 33**, **Manager 19**, **Cashier 7**, **Barman 5** (out of 33 capabilities).
 
 **How it is enforced.** Each capability has its own DRF permission class (for example
 `CanApprovePayrollRun`) that calls `user.has_perm(...)`. The permission backend resolves
 *role grants ∪ direct user grants ∪ group grants*, so the verdict always reflects the matrix rows
 above — never a second copy of them. Apply a matrix change with `manage.py bootstrap_roles`
-(plus `--check` in CI); a 4 × 27 cross-product test pins the whole matrix.
+(plus `--check` in CI); a 4 × 33 cross-product test pins the whole matrix.
 
 **Separation of duties.** One deliberate split: the Manager *generates* a payroll run, but only the
 **Owner** *approves* it and marks it paid. Whoever computes a figure must not sign it off.
@@ -591,7 +597,7 @@ design looks the way it does:
    is exactly four views, pinned by a test.
 4. **The permission gate used to be a test stand-in.** An old test URLconf defined its own permission
    classes, so "Cashier cannot approve payroll" was true of a test, not the app. Shipped permission
-   classes now resolve through `has_perm` against the matrix, and a 4 × 27 test pins it.
+   classes now resolve through `has_perm` against the matrix, and a 4 × 33 test pins it.
 5. **401s were assumed, not verified.** An access sweep of real signed-out requests over every route
    surfaced that the API docs view answered 401 outside the JSON envelope. Those responses are now
    asserted on exactly what they do.

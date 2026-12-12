@@ -13,9 +13,9 @@ from rest_framework.views import APIView
 from apps.accounts.permissions import (
     CanApproveExpense,
     CanCreateExpense,
+    CanManageAdditionalIncome,
     CanManageExpenseCategories,
     CanViewReports,
-    IsOwner,
 )
 from apps.core.pagination import BarkotPagination
 from apps.finance.models import AdditionalIncome, Expense, ExpenseCategory
@@ -34,10 +34,13 @@ from apps.finance.serializers import (
 from apps.finance.services import (
     approve_expense,
     archive_expense_category,
+    create_additional_income,
     create_expense,
     create_expense_category,
     finance_balance,
+    update_additional_income,
     update_expense_category,
+    void_additional_income,
 )
 
 
@@ -219,7 +222,7 @@ class AdditionalIncomeViewSet(
     paginator = BarkotPagination()
 
     def get_permissions(self):
-        return [IsAuthenticated(), IsOwner()]
+        return [IsAuthenticated(), CanManageAdditionalIncome()]
 
     def get_serializer_class(self):
         if self.action == "create":
@@ -229,15 +232,14 @@ class AdditionalIncomeViewSet(
         return AdditionalIncomeSerializer
 
     def perform_create(self, serializer):
-        self._created_income = AdditionalIncome.objects.create(
+        self._created_income = create_additional_income(
             source=serializer.validated_data["source"],
             amount=serializer.validated_data["amount"],
             currency=serializer.validated_data.get("currency", "ETB"),
             income_date=serializer.validated_data["income_date"],
             note=serializer.validated_data["note"],
             payment_method=serializer.validated_data.get("payment_method", "CASH"),
-            created_by=self.request.user,
-            updated_by=self.request.user,
+            actor=self.request.user,  # type: ignore[arg-type]
         )
 
     def create(self, request: Request, *args, **kwargs) -> Response:
@@ -255,18 +257,21 @@ class AdditionalIncomeViewSet(
             instance=instance, data=request.data, partial=kwargs.pop("partial", False)
         )
         serializer.is_valid(raise_exception=True)
-        for field, value in serializer.validated_data.items():
-            if value is not None:
-                setattr(instance, field, value)
-        instance.updated_by = request.user
-        instance.save()
-        return Response(AdditionalIncomeSerializer(instance).data)
+        updated = update_additional_income(
+            income=instance,
+            **serializer.validated_data,
+            actor=request.user,  # type: ignore[arg-type]
+        )
+        return Response(AdditionalIncomeSerializer(updated).data)
 
     def destroy(self, request: Request, *args, **kwargs) -> Response:
         instance = self.get_object()
         reason = request.data.get("void_reason") if isinstance(request.data, dict) else None
         if not reason or not str(reason).strip():
             reason = "Deleted by owner"
-        instance.void(reason=str(reason).strip(), actor=request.user)
-        instance.save()
+        void_additional_income(
+            income=instance,
+            reason=str(reason).strip(),
+            actor=request.user,  # type: ignore[arg-type]
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)

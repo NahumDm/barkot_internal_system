@@ -40,9 +40,7 @@ describe("locale dictionaries", () => {
 
   it("keeps interpolation placeholders identical between locales", () => {
     for (const key of enKeys) {
-      expect(placeholders(amDict[key] ?? ""), `am.${key}`).toEqual(
-        placeholders(enDict[key]),
-      );
+      expect(placeholders(amDict[key] ?? ""), `am.${key}`).toEqual(placeholders(enDict[key]));
     }
   });
 

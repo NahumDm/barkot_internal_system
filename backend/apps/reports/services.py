@@ -302,7 +302,8 @@ def inventory_stock_balance(*, as_of: date) -> StockBalanceReport:
 
     rows: list[StockBalanceRow] = []
     for product in products:
-        ledger = quantize_quantity(balances.get(product.pk, ZERO_QUANTITY))
+        balance = balances.get(product.pk)
+        ledger = quantize_quantity(balance if balance is not None else ZERO_QUANTITY)
         latest_count = latest.get(product.pk)
         counted = quantize_quantity(latest_count.counted_quantity) if latest_count else None
         counted_on = business_date(latest_count.stock_count.counted_at) if latest_count else None

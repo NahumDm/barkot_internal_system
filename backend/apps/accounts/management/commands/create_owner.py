@@ -269,7 +269,7 @@ class Command(BaseCommand):
             # second waits until the first commits and then sees the row it
             # created. Checking and inserting without the lock is a check-then-act
             # race in which both callers pass the check and two Owners are born.
-            owner_role = Role.objects.select_for_update().for_code(Role.Code.OWNER)
+            owner_role = Role.objects.select_for_update().get(code=Role.Code.OWNER)
         except Role.DoesNotExist as exc:
             raise CommandError(
                 "The Owner role does not exist, so there is nothing to grant. "

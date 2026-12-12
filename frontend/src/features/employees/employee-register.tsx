@@ -67,8 +67,7 @@ export default function EmployeeRegister() {
   const { status, user } = useAuth();
   const checking = status === "checking";
   const isOwner = user?.role?.toUpperCase() === "OWNER";
-  const canManage =
-    isOwner && (user?.permissions?.includes("users.manage_employees") ?? false);
+  const canManage = isOwner && (user?.permissions?.includes("users.manage_employees") ?? false);
   const t = useT();
 
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -242,7 +241,9 @@ export default function EmployeeRegister() {
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3 sm:col-span-2 lg:col-span-4">
           <h2 className="text-sm font-semibold text-ink">
-            {editing ? t("employee.editing").replace("{name}", editing.full_name) : t("employee.registerNew")}
+            {editing
+              ? t("employee.editing").replace("{name}", editing.full_name)
+              : t("employee.registerNew")}
           </h2>
           {editing && (
             <span className="font-mono text-xs text-ink-secondary">
@@ -346,7 +347,11 @@ export default function EmployeeRegister() {
             </button>
           )}
           <button type="submit" disabled={saving} className="btn btn-primary">
-            {saving ? t("common.saving") : editing ? t("employee.saveChanges") : t("employee.addToRegister")}
+            {saving
+              ? t("common.saving")
+              : editing
+                ? t("employee.saveChanges")
+                : t("employee.addToRegister")}
           </button>
         </div>
       </form>
@@ -472,9 +477,7 @@ export default function EmployeeRegister() {
         ) : (
           employees.length === 0 && (
             <EmptyNote>
-              {filter === "archived"
-                ? t("employee.noArchived")
-                : t("employee.noOneYet")}
+              {filter === "archived" ? t("employee.noArchived") : t("employee.noOneYet")}
             </EmptyNote>
           )
         )}

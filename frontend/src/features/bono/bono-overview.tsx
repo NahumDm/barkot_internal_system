@@ -282,7 +282,10 @@ export default function BonoOverviewPage() {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {latest ? (
-                  <BonoStatusBadge status={latest.status} label={t(`bono.status.${latest.status}`)} />
+                  <BonoStatusBadge
+                    status={latest.status}
+                    label={t(`bono.status.${latest.status}`)}
+                  />
                 ) : null}
                 {latest ? (
                   <Link href={`/bono/reports/${latest.id}`} className="btn btn-secondary">

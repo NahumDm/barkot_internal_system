@@ -95,9 +95,7 @@ function CategoryManager({
   async function toggleActive(category: ExpenseCategory) {
     if (
       category.is_active &&
-      !confirm(
-        t("finance.deleteCategoryConfirm").replace("{name}", category.name),
-      )
+      !confirm(t("finance.deleteCategoryConfirm").replace("{name}", category.name))
     ) {
       return;
     }
@@ -123,9 +121,7 @@ function CategoryManager({
         <h2 className="text-lg font-semibold text-ink">{t("finance.expenseCategories")}</h2>
         {canManage && (
           <div className="flex items-center gap-3">
-            <p className="text-sm text-ink-secondary">
-              {t("finance.expenseCategoriesHelp")}
-            </p>
+            <p className="text-sm text-ink-secondary">{t("finance.expenseCategoriesHelp")}</p>
             <button
               type="button"
               className="btn btn-primary"
@@ -253,9 +249,7 @@ function CategoryManager({
         )}
       </ul>
       {canManage && categories.length === 0 && !creating && (
-        <p className="mt-3 text-sm text-ink-secondary">
-          {t("finance.noCategoriesAdd")}
-        </p>
+        <p className="mt-3 text-sm text-ink-secondary">{t("finance.noCategoriesAdd")}</p>
       )}
       {!canManage && categories.length === 0 && (
         <p className="mt-3 text-sm text-ink-secondary">{t("finance.noCategories")}</p>
@@ -330,7 +324,9 @@ export default function ExpenseRegister() {
     <section className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">Finance</p>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">{t("finance.expensesTitle")}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">
+          {t("finance.expensesTitle")}
+        </h1>
         <p className="mt-1 text-sm text-ink-secondary">
           Record expenses, then approve them before they affect the balance.
         </p>

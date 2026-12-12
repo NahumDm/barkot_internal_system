@@ -211,7 +211,9 @@ class AdditionalIncomeViewSet(
     mixins.UpdateModelMixin,
     viewsets.GenericViewSet,
 ):
-    queryset = AdditionalIncome.objects.filter(voided_at__isnull=True).order_by("-income_date", "-id")
+    queryset = AdditionalIncome.objects.filter(voided_at__isnull=True).order_by(
+        "-income_date", "-id"
+    )
     serializer_class = AdditionalIncomeSerializer
     pagination_class = BarkotPagination
     paginator = BarkotPagination()
@@ -249,20 +251,22 @@ class AdditionalIncomeViewSet(
 
     def update(self, request: Request, *args, **kwargs) -> Response:
         instance = self.get_object()
-        serializer = self.get_serializer(instance=instance, data=request.data, partial=kwargs.pop("partial", False))
+        serializer = self.get_serializer(
+            instance=instance, data=request.data, partial=kwargs.pop("partial", False)
+        )
         serializer.is_valid(raise_exception=True)
         for field, value in serializer.validated_data.items():
             if value is not None:
                 setattr(instance, field, value)
-        instance.updated_by = request.user  # type: ignore[arg-type]
+        instance.updated_by = request.user
         instance.save()
         return Response(AdditionalIncomeSerializer(instance).data)
 
     def destroy(self, request: Request, *args, **kwargs) -> Response:
         instance = self.get_object()
-        reason = request.data.get("void_reason") if request.data else None
+        reason = request.data.get("void_reason") if isinstance(request.data, dict) else None
         if not reason or not str(reason).strip():
             reason = "Deleted by owner"
-        instance.void(reason=str(reason).strip(), actor=request.user)  # type: ignore[arg-type]
+        instance.void(reason=str(reason).strip(), actor=request.user)
         instance.save()
         return Response(status=status.HTTP_204_NO_CONTENT)

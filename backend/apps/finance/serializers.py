@@ -139,6 +139,7 @@ class BalanceSerializer(serializers.Serializer):
 
 class AdditionalIncomeSerializer(serializers.ModelSerializer):
     """An additional income record."""
+
     created_by_name = serializers.CharField(
         source="created_by.get_full_name", read_only=True, default=""
     )
@@ -175,7 +176,7 @@ class AdditionalIncomeSerializer(serializers.ModelSerializer):
 
 
 class AdditionalIncomeCreateSerializer(serializers.Serializer):
-    source = serializers.CharField(max_length=255, trim_whitespace=True)
+    source = serializers.CharField(max_length=255, trim_whitespace=True)  # type: ignore[assignment]
     amount = serializers.DecimalField(max_digits=14, decimal_places=2)
     currency = serializers.CharField(max_length=3, default="ETB")
     income_date = serializers.DateField()
@@ -209,7 +210,9 @@ class AdditionalIncomeCreateSerializer(serializers.Serializer):
 
 
 class AdditionalIncomeUpdateSerializer(serializers.Serializer):
-    source = serializers.CharField(max_length=255, trim_whitespace=True, required=False)
+    source = serializers.CharField(  # type: ignore[assignment]
+        max_length=255, trim_whitespace=True, required=False
+    )
     amount = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)
     currency = serializers.CharField(max_length=3, required=False)
     income_date = serializers.DateField(required=False)

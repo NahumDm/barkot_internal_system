@@ -178,9 +178,7 @@ class AdditionalIncome(VoidableModel):
         verbose_name = _("additional income")
         verbose_name_plural = _("additional incomes")
         ordering = ["-income_date", "-id"]
-        permissions = (
-            ("manage_additional_income", "Can manage additional income records"),
-        )
+        permissions = (("manage_additional_income", "Can manage additional income records"),)
         indexes = [
             models.Index(fields=["-income_date"], name="idx_additional_income_date"),
         ]

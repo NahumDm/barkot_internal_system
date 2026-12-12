@@ -298,9 +298,7 @@ export function BonoOperationsPanel({
 
           {needsStaff ? (
             <label className="text-sm font-medium text-ink">
-              {action === "transfer"
-                ? t("bono.op.fromStaff")
-                : t("bono.op.responsibleStaff")}
+              {action === "transfer" ? t("bono.op.fromStaff") : t("bono.op.responsibleStaff")}
               <select
                 className="control mt-1.5"
                 value={employeeId}
@@ -360,9 +358,7 @@ export function BonoOperationsPanel({
                 onChange={(event) => setReason(event.target.value)}
                 maxLength={500}
                 placeholder={
-                  action === "transfer"
-                    ? t("bono.op.whyMoved")
-                    : t("bono.op.whatHappened")
+                  action === "transfer" ? t("bono.op.whyMoved") : t("bono.op.whatHappened")
                 }
               />
             </label>

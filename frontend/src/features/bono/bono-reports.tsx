@@ -222,7 +222,10 @@ export default function BonoReportsPage() {
                   ) : null}
                 </td>
                 <td className="px-3 py-3">
-                  <BonoStatusBadge status={report.status} label={t(`bono.status.${report.status}`)} />
+                  <BonoStatusBadge
+                    status={report.status}
+                    label={t(`bono.status.${report.status}`)}
+                  />
                 </td>
                 <td className="px-3 py-3 text-ink-secondary">
                   {report.submitted_at

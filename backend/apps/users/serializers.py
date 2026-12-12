@@ -143,7 +143,9 @@ class EmployeeCreateSerializer(serializers.Serializer):
     notes = serializers.CharField(required=False, allow_blank=True, trim_whitespace=True)
     address = serializers.CharField(max_length=200, required=False, allow_blank=True)
     emergency_contact = serializers.CharField(
-        max_length=150, required=False, allow_blank=True,
+        max_length=150,
+        required=False,
+        allow_blank=True,
     )
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
@@ -170,7 +172,9 @@ class EmployeeUpdateSerializer(serializers.Serializer):
     notes = serializers.CharField(required=False, allow_blank=True, trim_whitespace=True)
     address = serializers.CharField(max_length=200, required=False, allow_blank=True)
     emergency_contact = serializers.CharField(
-        max_length=150, required=False, allow_blank=True,
+        max_length=150,
+        required=False,
+        allow_blank=True,
     )
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:

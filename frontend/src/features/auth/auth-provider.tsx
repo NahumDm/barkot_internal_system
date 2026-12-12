@@ -87,11 +87,7 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
     // is slow or down. The timeout gets its own wording because the remedy - wait,
     // then retry - is what "taking too long" actually means.
     setProblem(
-      isRequestTimeout(error)
-        ? "timeout"
-        : error instanceof ApiError
-          ? error.message
-          : "network",
+      isRequestTimeout(error) ? "timeout" : error instanceof ApiError ? error.message : "network",
     );
     setStatus("unavailable");
   }, []);

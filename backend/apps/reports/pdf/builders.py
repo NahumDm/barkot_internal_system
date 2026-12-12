@@ -42,11 +42,11 @@ class NumberedCanvas(canvas.Canvas):
         super().__init__(*args, **kwargs)
         self._saved_page_states: list[dict] = []
 
-    def showPage(self):  # noqa: D102 - reportlab override
+    def showPage(self):
         self._saved_page_states.append(dict(self.__dict__))
         self._startPage()
 
-    def save(self) -> None:  # noqa: D102 - reportlab override
+    def save(self) -> None:
         total_pages = len(self._saved_page_states)
         for state in self._saved_page_states:
             self.__dict__.update(state)
@@ -93,10 +93,17 @@ def _build_pdf(
     # Header: logo, name, location, phone - centered, top to bottom.
     logo_path = get_logo_path()
     header_name_style = ParagraphStyle(
-        "HeaderName", parent=styles["Normal"], fontSize=13, alignment=TA_CENTER, spaceAfter=1,
+        "HeaderName",
+        parent=styles["Normal"],
+        fontSize=13,
+        alignment=TA_CENTER,
+        spaceAfter=1,
     )
     header_line_style = ParagraphStyle(
-        "HeaderLine", parent=styles["Normal"], fontSize=9, alignment=TA_CENTER,
+        "HeaderLine",
+        parent=styles["Normal"],
+        fontSize=9,
+        alignment=TA_CENTER,
     )
     header_cell: list = []
     if logo_path and logo_path.exists():

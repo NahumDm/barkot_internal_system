@@ -209,7 +209,9 @@ function SalesPanel({ sales }: { sales: DashboardSales }) {
     <section className="panel rounded border border-border bg-surface p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="panel-title text-sm font-semibold text-ink">{t("dashboard.salesTitle")}</h2>
+          <h2 className="panel-title text-sm font-semibold text-ink">
+            {t("dashboard.salesTitle")}
+          </h2>
           <p className="panel-sub text-xs text-ink-secondary">
             {sales.transactions} transaction{sales.transactions === 1 ? "" : "s"} totalling{" "}
             {money(sales.total)}
@@ -255,7 +257,9 @@ function InventoryPanel({ inventory }: { inventory: DashboardInventory }) {
     <section className="panel rounded border border-border bg-surface p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="panel-title text-sm font-semibold text-ink">{t("dashboard.inventoryTitle")}</h2>
+          <h2 className="panel-title text-sm font-semibold text-ink">
+            {t("dashboard.inventoryTitle")}
+          </h2>
           <p className="panel-sub text-xs text-ink-secondary">As of {dateStamp(inventory.as_of)}</p>
         </div>
         <Link
@@ -279,7 +283,9 @@ function FinancePanel({ finance }: { finance: FinanceBalance }) {
     <section className="panel rounded border border-border bg-surface p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="panel-title text-sm font-semibold text-ink">{t("dashboard.financeTitle")}</h2>
+          <h2 className="panel-title text-sm font-semibold text-ink">
+            {t("dashboard.financeTitle")}
+          </h2>
           <p className="panel-sub text-xs text-ink-secondary">
             {dateStamp(finance.period_start)} – {dateStamp(finance.period_end)}
           </p>
@@ -293,8 +299,14 @@ function FinancePanel({ finance }: { finance: FinanceBalance }) {
       </div>
       <dl className="mt-3 space-y-3 text-sm">
         <Line label={t("dashboard.income")} value={money(finance.income.total, finance.currency)} />
-        <Line label={t("dashboard.approvedExpenses")} value={money(finance.expenses_total, finance.currency)} />
-        <Line label={t("dashboard.approvedPayroll")} value={money(finance.payroll_total, finance.currency)} />
+        <Line
+          label={t("dashboard.approvedExpenses")}
+          value={money(finance.expenses_total, finance.currency)}
+        />
+        <Line
+          label={t("dashboard.approvedPayroll")}
+          value={money(finance.payroll_total, finance.currency)}
+        />
         <Line label={t("dashboard.netResult")} value={money(finance.net, finance.currency)} />
       </dl>
       {Object.entries(finance.expense_breakdown).length > 0 && (
@@ -319,7 +331,9 @@ function PayrollPanel({ payroll }: { payroll: DashboardPayroll }) {
     <section className="panel rounded border border-border bg-surface p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="panel-title text-sm font-semibold text-ink">{t("dashboard.payrollTitle")}</h2>
+          <h2 className="panel-title text-sm font-semibold text-ink">
+            {t("dashboard.payrollTitle")}
+          </h2>
           <p className="panel-sub text-xs text-ink-secondary">{monthLabel(payroll.period_month)}</p>
         </div>
         <Link
@@ -409,14 +423,9 @@ function AdditionalIncomePanel({
         </Link>
       </div>
       <dl className="mt-3 space-y-3 text-sm">
-        <Line
-          label={t("dashboard.additionalIncomeTotal")}
-          value={money(additionalIncome.total)}
-        />
+        <Line label={t("dashboard.additionalIncomeTotal")} value={money(additionalIncome.total)} />
       </dl>
-      <p className="mt-3 text-xs text-ink-secondary">
-        {t("dashboard.additionalIncomeNote")}
-      </p>
+      <p className="mt-3 text-xs text-ink-secondary">{t("dashboard.additionalIncomeNote")}</p>
     </section>
   );
 }

@@ -159,11 +159,16 @@ export interface AdditionalIncomeUpdateInput {
   payment_method?: string;
 }
 
-export function listAdditionalIncome(options: RequestOptions = {}): Promise<PaginatedResponse<AdditionalIncome>> {
+export function listAdditionalIncome(
+  options: RequestOptions = {},
+): Promise<PaginatedResponse<AdditionalIncome>> {
   return apiFetch<PaginatedResponse<AdditionalIncome>>("/finance/additional-income/", options);
 }
 
-export function createAdditionalIncome(input: AdditionalIncomeCreateInput, options: Omit<RequestOptions, "method" | "body"> = {}): Promise<AdditionalIncome> {
+export function createAdditionalIncome(
+  input: AdditionalIncomeCreateInput,
+  options: Omit<RequestOptions, "method" | "body"> = {},
+): Promise<AdditionalIncome> {
   return apiFetch<AdditionalIncome>("/finance/additional-income/", {
     ...options,
     method: "POST",
@@ -171,7 +176,11 @@ export function createAdditionalIncome(input: AdditionalIncomeCreateInput, optio
   });
 }
 
-export function updateAdditionalIncome(id: number, input: AdditionalIncomeUpdateInput, options: Omit<RequestOptions, "method" | "body"> = {}): Promise<AdditionalIncome> {
+export function updateAdditionalIncome(
+  id: number,
+  input: AdditionalIncomeUpdateInput,
+  options: Omit<RequestOptions, "method" | "body"> = {},
+): Promise<AdditionalIncome> {
   return apiFetch<AdditionalIncome>(`/finance/additional-income/${id}/`, {
     ...options,
     method: "PATCH",
@@ -179,7 +188,11 @@ export function updateAdditionalIncome(id: number, input: AdditionalIncomeUpdate
   });
 }
 
-export function deleteAdditionalIncome(id: number, input?: { void_reason?: string }, options: Omit<RequestOptions, "method" | "body"> = {}): Promise<never> {
+export function deleteAdditionalIncome(
+  id: number,
+  input?: { void_reason?: string },
+  options: Omit<RequestOptions, "method" | "body"> = {},
+): Promise<never> {
   return apiFetch<never>(`/finance/additional-income/${id}/`, {
     ...options,
     method: "DELETE",

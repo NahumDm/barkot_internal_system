@@ -41,8 +41,14 @@ class RoleQuerySet(models.QuerySet["Role"]):
         return self.get(code=code)
 
 
-#: Manager for :class:`Role`, carrying :class:`RoleQuerySet`'s methods.
-RoleManager = models.Manager.from_queryset(RoleQuerySet)
+class RoleManager(models.Manager["Role"]):
+    """Manager for :class:`Role`, exposing its queryset's code lookup."""
+
+    def get_queryset(self) -> RoleQuerySet:
+        return RoleQuerySet(self.model, using=self._db)
+
+    def for_code(self, code: str) -> Role:
+        return self.get_queryset().for_code(code)
 
 
 class Role(models.Model):
@@ -90,14 +96,8 @@ class Role(models.Model):
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
 
-    #: Must be a manager built from :class:`RoleQuerySet`, never a bare
-    #: ``RoleQuerySet()`` instance. Assigning a queryset *instance* to
-    #: ``objects`` silently yields a plain ``Manager`` over bare ``QuerySet``,
-    #: so ``Role.objects.for_code(...)`` raises ``AttributeError`` and every
-    #: custom method here becomes unreachable. ``RoleQuerySet.as_manager()``
-    #: would work too, but it builds a *second* manager class instead of
-    #: reusing :data:`RoleManager`, so the alias is instantiated directly and a
-    #: test asserts ``isinstance(Role.objects, RoleManager)``.
+    #: The explicit manager preserves the custom queryset and exposes its
+    #: ``for_code`` lookup on ``Role.objects``.
     objects: ClassVar[RoleManager] = RoleManager()
 
     class Meta:

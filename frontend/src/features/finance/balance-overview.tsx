@@ -68,10 +68,10 @@ export default function BalanceOverview() {
           <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
             {t("finance.eyebrow")}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">{t("finance.balanceTitle")}</h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            {t("finance.balanceBlurb")}
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">
+            {t("finance.balanceTitle")}
+          </h1>
+          <p className="mt-1 text-sm text-ink-secondary">{t("finance.balanceBlurb")}</p>
         </div>
         <DateRangeFilter start={start} end={end} onStart={changeStart} onEnd={changeEnd} />
       </div>

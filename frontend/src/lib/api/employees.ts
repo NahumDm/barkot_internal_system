@@ -152,7 +152,10 @@ export function viewEmployeeDocument(
   options: Omit<RequestOptions, "method" | "body"> = {},
 ): Promise<Response> {
   return fetch(
-    new URL(`/employees/${id}/document/view/`, process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1").toString(),
+    new URL(
+      `/employees/${id}/document/view/`,
+      process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1",
+    ).toString(),
     {
       method: "GET",
       credentials: "include",

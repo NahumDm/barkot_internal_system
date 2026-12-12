@@ -1,6 +1,16 @@
+import { cleanup } from "@testing-library/react";
 import { configure } from "@testing-library/dom";
+import { afterEach, vi } from "vitest";
 
 import "@testing-library/jest-dom/vitest";
+
+window.HTMLElement.prototype.scrollIntoView = vi.fn();
+
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+  document.documentElement.lang = "en";
+});
 
 /**
  * A second for a two-request render is a comfortable budget on an idle

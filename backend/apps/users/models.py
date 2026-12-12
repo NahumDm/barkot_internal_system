@@ -161,7 +161,9 @@ class EmployeeProfile(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if self.employee_id == 0 or self.employee_id is None:
-            max_id = EmployeeProfile.objects.aggregate(max_id=models.Max("employee_id"))["max_id"] or 0
+            max_id = (
+                EmployeeProfile.objects.aggregate(max_id=models.Max("employee_id"))["max_id"] or 0
+            )
             self.employee_id = max_id + 1
         super().save(*args, **kwargs)
 

@@ -52,7 +52,6 @@ import { useT } from "@/lib/i18n/context";
  * render already disagrees with.
  */
 
-
 export default function DeductionRegister() {
   const { checking, view: canView, deduct } = usePayrollPermissions();
   const t = useT();

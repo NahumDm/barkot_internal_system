@@ -385,13 +385,14 @@ def additional_income_by_range(*, start: date, end: date) -> Decimal:
 
 def additional_income_by_week(*, week_start: date) -> Decimal:
     from datetime import timedelta
+
     week_end = week_start + timedelta(days=6)
     return additional_income_total(start=week_start, end=week_end)
 
 
 def additional_income_by_month(*, month_start: date) -> Decimal:
-    from datetime import timedelta
     import calendar
+
     last_day = calendar.monthrange(month_start.year, month_start.month)[1]
     month_end = month_start.replace(day=last_day)
     return additional_income_total(start=month_start, end=month_end)

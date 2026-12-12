@@ -684,14 +684,14 @@ export default function BonoConfigurationPage() {
                     />
                     <span>
                       {t("bono.cfg.active")}
-                      <span className="block text-xs text-ink-secondary">{t("bono.cfg.activeHint")}</span>
+                      <span className="block text-xs text-ink-secondary">
+                        {t("bono.cfg.activeHint")}
+                      </span>
                     </span>
                   </label>
                   <div className="mt-4 flex gap-2">
                     <button type="submit" className="btn btn-primary" disabled={busy !== ""}>
-                      {busy === `type-${type.id}`
-                        ? t("bono.rd.saving")
-                        : t("bono.cfg.saveChanges")}
+                      {busy === `type-${type.id}` ? t("bono.rd.saving") : t("bono.cfg.saveChanges")}
                     </button>
                     <button
                       type="button"
@@ -723,10 +723,7 @@ export default function BonoConfigurationPage() {
                               .replace("{price}", pairing.price_at_pairing)
                               .replace("{currency}", pairing.currency)}
                             {pairing.current_price !== null
-                              ? t("bono.cfg.currentPrice").replace(
-                                  "{price}",
-                                  pairing.current_price,
-                                )
+                              ? t("bono.cfg.currentPrice").replace("{price}", pairing.current_price)
                               : t("bono.cfg.noCurrentPrice")}
                           </p>
                         </div>
@@ -800,9 +797,7 @@ export default function BonoConfigurationPage() {
                     </div>
                   ))}
                   {type.active_pairings.length === 0 ? (
-                    <p className="text-sm text-ink-secondary">
-                      {t("bono.cfg.noActiveProducts")}
-                    </p>
+                    <p className="text-sm text-ink-secondary">{t("bono.cfg.noActiveProducts")}</p>
                   ) : null}
                 </div>
 
@@ -846,9 +841,7 @@ export default function BonoConfigurationPage() {
                     </button>
                   </div>
                 ) : (
-                  <p className="mt-4 text-sm text-ink-secondary">
-                    {t("bono.cfg.retiredHint")}
-                  </p>
+                  <p className="mt-4 text-sm text-ink-secondary">{t("bono.cfg.retiredHint")}</p>
                 )}
                 {pairedIds.size > 0 && eligible.length === 0 ? (
                   <p className="mt-2 text-xs text-ink-secondary">
@@ -879,7 +872,9 @@ export default function BonoConfigurationPage() {
                               {formatTimestamp(entry.created_at)}
                             </p>
                             <details className="mt-1 text-xs text-ink-secondary">
-                              <summary className="cursor-pointer">{t("bono.cfg.beforeAfter")}</summary>
+                              <summary className="cursor-pointer">
+                                {t("bono.cfg.beforeAfter")}
+                              </summary>
                               <pre className="mt-2 overflow-x-auto rounded bg-canvas p-2">
                                 {JSON.stringify(
                                   { before: entry.before, after: entry.after },

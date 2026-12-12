@@ -59,7 +59,11 @@ export const navGroups: NavGroup[] = [
     heading: "nav.inventory",
     items: [
       { label: "nav.overview", href: "/inventory", permissions: ["inventory.view_inventory"] },
-      { label: "nav.products", href: "/inventory/products", permissions: ["products.view_products"] },
+      {
+        label: "nav.products",
+        href: "/inventory/products",
+        permissions: ["products.view_products"],
+      },
       {
         label: "nav.categories",
         href: "/inventory/categories",
@@ -106,7 +110,11 @@ export const navGroups: NavGroup[] = [
     items: [
       { label: "nav.employees", href: "/payroll/employees", permissions: ["payroll.view_payroll"] },
       { label: "nav.payroll", href: "/payroll/runs", permissions: ["payroll.view_payroll"] },
-      { label: "nav.deductions", href: "/payroll/deductions", permissions: ["payroll.view_payroll"] },
+      {
+        label: "nav.deductions",
+        href: "/payroll/deductions",
+        permissions: ["payroll.view_payroll"],
+      },
     ],
   },
   {

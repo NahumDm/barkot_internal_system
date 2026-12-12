@@ -147,19 +147,18 @@ def test_permission_catalogue_has_no_orphans_in_the_database():
 
 
 class TestRoleManagerIsUsable:
-    """``Role.objects`` must actually expose ``RoleQuerySet``'s methods.
+    """``Role.objects`` exposes ``RoleQuerySet`` methods through ``RoleManager``.
 
     Assigning a QuerySet *instance* to ``objects`` (``objects =
     RoleQuerySet()``) does not build a manager from it: Django falls back to a
     plain ``Manager`` over bare ``QuerySet``, so every custom method is silently
     unreachable and ``Role.objects.for_code(...)`` raises ``AttributeError``.
-    Nothing else in the suite called that method, so the breakage stayed
-    invisible until ``create_owner`` needed it. Asserted here so it cannot
-    regress unnoticed again.
+    Assert the explicit manager stays in place and the custom lookup remains
+    available.
     """
 
-    def test_objects_is_the_derived_manager(self) -> None:
-        """The fix is ``as_manager()``, which produces ``RoleManager``."""
+    def test_objects_uses_role_manager(self) -> None:
+        """The explicit manager preserves the custom queryset."""
         assert isinstance(Role.objects, RoleManager)
 
     def test_custom_queryset_methods_reach_the_manager(self) -> None:

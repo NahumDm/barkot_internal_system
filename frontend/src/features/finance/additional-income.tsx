@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   listAdditionalIncome,
   createAdditionalIncome,
@@ -35,11 +35,33 @@ export default function AdditionalIncomePage() {
   const [showDeleteId, setShowDeleteId] = useState<number | null>(null);
   const [deleteReason, setDeleteReason] = useState("Deleted by owner");
 
+  const fetchRecords = useCallback(() => listAdditionalIncome(), []);
+
+  useEffect(() => {
+    if (!isOwner) return;
+
+    let active = true;
+    fetchRecords()
+      .then((res) => {
+        if (active) setRecords(res.results);
+      })
+      .catch((e) => {
+        if (active) setError((e as ApiError).message || t("finance.loading"));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [fetchRecords, isOwner, t]);
+
   async function load() {
     setLoading(true);
     setError(null);
     try {
-      const res = await listAdditionalIncome();
+      const res = await fetchRecords();
       setRecords(res.results);
     } catch (e) {
       setError((e as ApiError).message || t("finance.loading"));
@@ -47,10 +69,6 @@ export default function AdditionalIncomePage() {
       setLoading(false);
     }
   }
-
-  useEffect(() => {
-    if (isOwner) load();
-  }, [isOwner]);
 
   function resetForm() {
     setForm({
@@ -136,7 +154,11 @@ export default function AdditionalIncomePage() {
       <p className="text-sm text-neutral-500 mb-6">{t("finance.additionalIncomeSubtitle")}</p>
 
       <div className="border p-4 mb-6 bg-white">
-        <h2 className="font-bold mb-3">{editingId !== null ? t("finance.additionalIncomeEdit") : t("finance.additionalIncomeRegister")}</h2>
+        <h2 className="font-bold mb-3">
+          {editingId !== null
+            ? t("finance.additionalIncomeEdit")
+            : t("finance.additionalIncomeRegister")}
+        </h2>
         <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold mb-1">{t("finance.incomeSource")}</label>
@@ -193,11 +215,21 @@ export default function AdditionalIncomePage() {
             />
           </div>
           <div className="md:col-span-2 flex gap-2">
-            <button type="submit" disabled={saving} className="bg-black text-white px-4 py-2 text-sm font-medium hover:bg-neutral-800">
-              {saving ? t("finance.saving") : editingId !== null ? t("finance.saveCategory") : t("finance.createCategory")}
+            <button
+              type="submit"
+              disabled={saving}
+              className="bg-black text-white px-4 py-2 text-sm font-medium hover:bg-neutral-800"
+            >
+              {saving
+                ? t("finance.saving")
+                : editingId !== null
+                  ? t("finance.saveCategory")
+                  : t("finance.createCategory")}
             </button>
             {editingId !== null && (
-              <button type="button" onClick={resetForm} className="border px-4 py-2 text-sm">{t("finance.cancel")}</button>
+              <button type="button" onClick={resetForm} className="border px-4 py-2 text-sm">
+                {t("finance.cancel")}
+              </button>
             )}
           </div>
         </form>
@@ -206,7 +238,9 @@ export default function AdditionalIncomePage() {
 
       <div className="mb-4 flex items-center justify-between">
         <h2 className="font-bold">{t("finance.records")}</h2>
-        <div className="text-sm font-semibold">{t("finance.total")}: {Number(total).toFixed(2)} ETB</div>
+        <div className="text-sm font-semibold">
+          {t("finance.total")}: {Number(total).toFixed(2)} ETB
+        </div>
       </div>
 
       {loading ? (
@@ -236,8 +270,18 @@ export default function AdditionalIncomePage() {
                 <td className="border px-2 py-1">{r.payment_method}</td>
                 <td className="border px-2 py-1">{r.created_by_name || "—"}</td>
                 <td className="border px-2 py-1">
-                  <button onClick={() => startEdit(r)} className="underline mr-2 text-xs">{t("finance.edit")}</button>
-                  <button onClick={() => { setShowDeleteId(r.id); setDeleteReason("Deleted by owner"); }} className="underline text-xs text-red-700">{t("finance.delete")}</button>
+                  <button onClick={() => startEdit(r)} className="underline mr-2 text-xs">
+                    {t("finance.edit")}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowDeleteId(r.id);
+                      setDeleteReason("Deleted by owner");
+                    }}
+                    className="underline text-xs text-red-700"
+                  >
+                    {t("finance.delete")}
+                  </button>
                 </td>
               </tr>
             ))}
@@ -249,12 +293,26 @@ export default function AdditionalIncomePage() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white p-6 max-w-md w-full shadow-xl border">
             <h3 className="font-bold mb-2">{t("finance.confirmDelete")}</h3>
-            <p className="text-sm mb-3">{t("finance.deleteAdditionalIncome").replace("{id}", String(showDeleteId))}</p>
+            <p className="text-sm mb-3">
+              {t("finance.deleteAdditionalIncome").replace("{id}", String(showDeleteId))}
+            </p>
             <label className="block text-xs font-semibold mb-1">{t("finance.voidReason")}</label>
-            <input className="w-full border px-2 py-1 text-sm mb-3" value={deleteReason} onChange={(e) => setDeleteReason(e.target.value)} />
+            <input
+              className="w-full border px-2 py-1 text-sm mb-3"
+              value={deleteReason}
+              onChange={(e) => setDeleteReason(e.target.value)}
+            />
             <div className="flex gap-2 justify-end">
-              <button onClick={() => setShowDeleteId(null)} className="border px-3 py-1 text-sm">{t("finance.cancel")}</button>
-              <button onClick={() => confirmDelete(showDeleteId)} disabled={saving} className="bg-red-700 text-white px-3 py-1 text-sm">{t("finance.confirmDelete")}</button>
+              <button onClick={() => setShowDeleteId(null)} className="border px-3 py-1 text-sm">
+                {t("finance.cancel")}
+              </button>
+              <button
+                onClick={() => confirmDelete(showDeleteId)}
+                disabled={saving}
+                className="bg-red-700 text-white px-3 py-1 text-sm"
+              >
+                {t("finance.confirmDelete")}
+              </button>
             </div>
           </div>
         </div>

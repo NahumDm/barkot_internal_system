@@ -49,10 +49,10 @@ export default function InventoryOverview() {
         <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
           {t("inventory.eyebrow")}
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">{t("inventory.stockOverviewTitle")}</h1>
-        <p className="mt-1 text-sm text-ink-secondary">
-          {t("inventory.stockOverviewBlurb")}
-        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">
+          {t("inventory.stockOverviewTitle")}
+        </h1>
+        <p className="mt-1 text-sm text-ink-secondary">{t("inventory.stockOverviewBlurb")}</p>
       </div>
       {error && <p className="form-error">{error.message}</p>}
       {loading && <p className="text-sm text-ink-secondary">{t("inventory.loadingStock")}</p>}
@@ -86,7 +86,9 @@ export default function InventoryOverview() {
           </tbody>
         </table>
         {!loading && products.length === 0 && !error && (
-          <p className="p-6 text-center text-sm text-ink-secondary">{t("inventory.noTrackedProducts")}</p>
+          <p className="p-6 text-center text-sm text-ink-secondary">
+            {t("inventory.noTrackedProducts")}
+          </p>
         )}
       </div>
     </section>

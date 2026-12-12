@@ -149,9 +149,7 @@ function DeductionForm({
           )}
         </p>
       ) : runs.length === 0 ? (
-        <p className="mt-2 text-sm text-ink-secondary">
-          {t("bono.fu.noGeneratedRun")}
-        </p>
+        <p className="mt-2 text-sm text-ink-secondary">{t("bono.fu.noGeneratedRun")}</p>
       ) : (
         <>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -222,9 +220,7 @@ function DeductionForm({
               />
             </label>
           </div>
-          <p className="mt-2 text-xs text-ink-secondary">
-            {t("bono.fu.amountHint")}
-          </p>
+          <p className="mt-2 text-xs text-ink-secondary">{t("bono.fu.amountHint")}</p>
         </>
       )}
       {error ? (
@@ -286,9 +282,7 @@ function ReviewForm({
   return (
     <form onSubmit={handleSubmit} className="mt-3 rounded border border-border bg-canvas/40 p-3">
       <p className="text-sm font-semibold text-ink">{t("bono.fu.closeWithoutDeduction")}</p>
-      <p className="mt-1 text-xs text-ink-secondary">
-        {t("bono.fu.closeBlurb")}
-      </p>
+      <p className="mt-1 text-xs text-ink-secondary">{t("bono.fu.closeBlurb")}</p>
       <label className="mt-2 block text-sm font-medium text-ink">
         {t("bono.fu.resolutionNote")}
         <input

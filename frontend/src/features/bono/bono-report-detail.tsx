@@ -190,11 +190,7 @@ export default function BonoReportDetailPage({ reportId }: Readonly<{ reportId: 
     event.preventDefault();
     const saved = await saveDraft();
     if (!saved) return;
-    await runAction(
-      "submit",
-      () => submitBonoReport(saved.id),
-      t("bono.rd.submittedForReview"),
-    );
+    await runAction("submit", () => submitBonoReport(saved.id), t("bono.rd.submittedForReview"));
   }
 
   async function handleReject(event: FormEvent<HTMLFormElement>) {
@@ -304,11 +300,15 @@ export default function BonoReportDetailPage({ reportId }: Readonly<{ reportId: 
           <p className="mt-1 text-2xl font-semibold text-ink">{totalIssued}</p>
         </div>
         <div className="rounded border border-border bg-surface p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">{t("bono.rd.used")}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+            {t("bono.rd.used")}
+          </p>
           <p className="mt-1 text-2xl font-semibold text-ink">{totalUsed}</p>
         </div>
         <div className="rounded border border-border bg-surface p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">{t("bono.colLost")}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+            {t("bono.colLost")}
+          </p>
           <p className="mt-1 text-2xl font-semibold text-ink">{totalLost}</p>
         </div>
         <div className="rounded border border-border bg-surface p-4">
@@ -355,12 +355,14 @@ export default function BonoReportDetailPage({ reportId }: Readonly<{ reportId: 
         </div>
         {report.rejection_reason ? (
           <div className="md:col-span-2 xl:col-span-4 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-950">
-            <span className="font-semibold">{t("bono.rd.rejectionReasonLabel")}</span> {report.rejection_reason}
+            <span className="font-semibold">{t("bono.rd.rejectionReasonLabel")}</span>{" "}
+            {report.rejection_reason}
           </div>
         ) : null}
         {report.correction_reason ? (
           <div className="md:col-span-2 xl:col-span-4 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
-            <span className="font-semibold">{t("bono.rd.correctionReasonLabel")}</span> {report.correction_reason}
+            <span className="font-semibold">{t("bono.rd.correctionReasonLabel")}</span>{" "}
+            {report.correction_reason}
           </div>
         ) : null}
       </div>
@@ -461,7 +463,10 @@ export default function BonoReportDetailPage({ reportId }: Readonly<{ reportId: 
                         type="number"
                         min="0"
                         step="1"
-                        aria-label={t("bono.rd.usedAria").replace("{name}", line.bono_name_snapshot)}
+                        aria-label={t("bono.rd.usedAria").replace(
+                          "{name}",
+                          line.bono_name_snapshot,
+                        )}
                         className="control h-9 w-24 text-right"
                         value={entry.used}
                         onChange={(event) =>
@@ -481,7 +486,10 @@ export default function BonoReportDetailPage({ reportId }: Readonly<{ reportId: 
                         type="number"
                         min="0"
                         step="1"
-                        aria-label={t("bono.rd.returnedAria").replace("{name}", line.bono_name_snapshot)}
+                        aria-label={t("bono.rd.returnedAria").replace(
+                          "{name}",
+                          line.bono_name_snapshot,
+                        )}
                         className="control h-9 w-24 text-right"
                         value={entry.returned}
                         onChange={(event) =>
@@ -506,7 +514,10 @@ export default function BonoReportDetailPage({ reportId }: Readonly<{ reportId: 
                     {editable ? (
                       <input
                         type="text"
-                        aria-label={t("bono.rd.explanationAria").replace("{name}", line.bono_name_snapshot)}
+                        aria-label={t("bono.rd.explanationAria").replace(
+                          "{name}",
+                          line.bono_name_snapshot,
+                        )}
                         className="control h-9 min-w-52"
                         value={entry.explanation}
                         onChange={(event) =>
@@ -535,7 +546,9 @@ export default function BonoReportDetailPage({ reportId }: Readonly<{ reportId: 
       <div className="overflow-x-auto rounded border border-border bg-surface">
         <div className="border-b border-border p-4">
           <h2 className="text-lg font-semibold text-ink">{t("bono.rd.productReconciliation")}</h2>
-          <p className="mt-1 text-sm text-ink-secondary">{t("bono.rd.productReconciliationBlurb")}</p>
+          <p className="mt-1 text-sm text-ink-secondary">
+            {t("bono.rd.productReconciliationBlurb")}
+          </p>
         </div>
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border bg-canvas text-xs uppercase tracking-wider text-ink-secondary">
@@ -592,7 +605,10 @@ export default function BonoReportDetailPage({ reportId }: Readonly<{ reportId: 
                         type="number"
                         min="0"
                         step="0.001"
-                        aria-label={t("bono.rd.physicalClosingAria").replace("{name}", line.product_name_snapshot)}
+                        aria-label={t("bono.rd.physicalClosingAria").replace(
+                          "{name}",
+                          line.product_name_snapshot,
+                        )}
                         className="control h-9 w-28 text-right"
                         value={entry.physical}
                         onChange={(event) =>
@@ -617,7 +633,10 @@ export default function BonoReportDetailPage({ reportId }: Readonly<{ reportId: 
                     {editable ? (
                       <input
                         type="text"
-                        aria-label={t("bono.rd.productExplanationAria").replace("{name}", line.product_name_snapshot)}
+                        aria-label={t("bono.rd.productExplanationAria").replace(
+                          "{name}",
+                          line.product_name_snapshot,
+                        )}
                         className="control h-9 min-w-52"
                         value={entry.explanation}
                         onChange={(event) =>
@@ -686,14 +705,10 @@ export default function BonoReportDetailPage({ reportId }: Readonly<{ reportId: 
           </button>
           <form onSubmit={handleSubmit} className="inline">
             <button type="submit" className="btn btn-primary" disabled={busy !== ""}>
-              {busy === "submit"
-                ? t("bono.rd.submitting")
-                : t("bono.rd.submitForReview")}
+              {busy === "submit" ? t("bono.rd.submitting") : t("bono.rd.submitForReview")}
             </button>
           </form>
-          <p className="text-xs text-ink-secondary">
-            {t("bono.rd.submitLocksNote")}
-          </p>
+          <p className="text-xs text-ink-secondary">{t("bono.rd.submitLocksNote")}</p>
         </div>
       ) : null}
 
@@ -749,9 +764,7 @@ export default function BonoReportDetailPage({ reportId }: Readonly<{ reportId: 
               />
             </label>
             <button type="submit" className="btn btn-secondary" disabled={busy !== ""}>
-              {busy === "correct"
-                ? t("bono.rd.openingCorrection")
-                : t("bono.rd.openCorrection")}
+              {busy === "correct" ? t("bono.rd.openingCorrection") : t("bono.rd.openCorrection")}
             </button>
           </div>
         </form>

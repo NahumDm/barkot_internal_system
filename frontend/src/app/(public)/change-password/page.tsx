@@ -62,11 +62,7 @@ export default function ChangePasswordPage() {
   return (
     <FormShell
       title={t("auth.setTitle")}
-      subtitle={
-        forced
-          ? t("auth.forcedSubtitle")
-          : t("auth.chooseSubtitle")
-      }
+      subtitle={forced ? t("auth.forcedSubtitle") : t("auth.chooseSubtitle")}
     >
       <form onSubmit={onSubmit} className="auth-form">
         <FormError error={error} variant="auth" />

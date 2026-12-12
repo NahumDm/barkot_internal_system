@@ -16,6 +16,9 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { ErrorCode, type ApiError } from "@/lib/api";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { useT } from "@/lib/i18n/context";
+import en from "@/lib/i18n/locales/en.json";
+
+const englishDictionary: Record<string, string> = en;
 
 /**
  * The one message shown above a form.
@@ -45,7 +48,11 @@ export function FormError({
  * so showing "those credentials were not accepted" would be a plain lie about a
  * password that may be entirely correct.
  */
-export function describe(error: ApiError, t: (key: string, fallback?: string) => string = (k) => k): string {
+export function describe(
+  error: ApiError,
+  t: (key: string, fallback?: string) => string = (key, fallback) =>
+    englishDictionary[key] ?? fallback ?? key,
+): string {
   if (error.code === ErrorCode.Throttled) {
     return t("auth.tooManyAttempts");
   }
@@ -146,7 +153,9 @@ export function Field({
             ) : (
               <Eye aria-hidden="true" size={18} />
             )}
-            <span className="sr-only">{revealed ? t("auth.hidePassword") : t("auth.showPassword")}</span>
+            <span className="sr-only">
+              {revealed ? t("auth.hidePassword") : t("auth.showPassword")}
+            </span>
           </button>
         </div>
       ) : (
@@ -224,7 +233,8 @@ export function FormShell({
               <Image
                 className="auth-mark"
                 src="/images/barkot-mark.png"
-                alt={t("app.logoAlt")}                width={169}
+                alt={t("app.logoAlt")}
+                width={169}
                 height={169}
                 priority
                 unoptimized

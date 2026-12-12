@@ -35,7 +35,9 @@ export default function MovementList() {
         <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
           Inventory
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">{t("inventory.movementsTitle")}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">
+          {t("inventory.movementsTitle")}
+        </h1>
         <p className="mt-1 text-sm text-ink-secondary">
           Append-only history of every stock change.
         </p>

@@ -65,9 +65,7 @@ export default function ReportsPage() {
             {t("reports.eyebrow")}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-ink">{t("reports.title")}</h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            {t("reports.blurb")}
-          </p>
+          <p className="mt-1 text-sm text-ink-secondary">{t("reports.blurb")}</p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <TabButton
@@ -80,7 +78,11 @@ export default function ReportsPage() {
             label={t("reports.tabInventory")}
             onClick={() => setTab("inventory")}
           />
-          <TabButton active={tab === "payroll"} label={t("reports.tabPayroll")} onClick={() => setTab("payroll")} />
+          <TabButton
+            active={tab === "payroll"}
+            label={t("reports.tabPayroll")}
+            onClick={() => setTab("payroll")}
+          />
         </div>
       </div>
 
@@ -235,7 +237,10 @@ function FinancialTab({
               <dl className="mt-4 space-y-3 text-sm">
                 <Line label="Income" value={money(balance.income.total, balance.currency)} />
                 <Line label="Expenses" value={money(balance.expenses_total, balance.currency)} />
-                <Line label={t("reports.tabPayroll")} value={money(balance.payroll_total, balance.currency)} />
+                <Line
+                  label={t("reports.tabPayroll")}
+                  value={money(balance.payroll_total, balance.currency)}
+                />
                 <Line label="Balance" value={money(balance.net, balance.currency)} />
               </dl>
             </section>
@@ -589,7 +594,9 @@ function PayrollTab({
               </dl>
             </section>
             <section className="rounded border border-border bg-surface p-4">
-              <h2 className="text-sm font-semibold text-ink">{t("reports.deductionsByTypeHeading")}</h2>
+              <h2 className="text-sm font-semibold text-ink">
+                {t("reports.deductionsByTypeHeading")}
+              </h2>
               <dl className="mt-4 space-y-3 text-sm">
                 {Object.entries(report.deductions).length === 0 ? (
                   <EmptyNote>No deductions in this period.</EmptyNote>

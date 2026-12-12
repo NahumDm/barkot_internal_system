@@ -32,7 +32,10 @@ import { useAuth } from "@/features/auth/auth-provider";
 import { useT } from "@/lib/i18n/context";
 import { ApiError, isSessionEnded } from "@/lib/api";
 
-function describeLogoutError(error: unknown, t: (key: string, fallback?: string) => string): string {
+function describeLogoutError(
+  error: unknown,
+  t: (key: string, fallback?: string) => string,
+): string {
   if (error instanceof ApiError) return error.message;
   return t("account.signOutFailed");
 }
